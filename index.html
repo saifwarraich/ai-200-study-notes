@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-200 Study Boards</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bar: #171a21;
+    --text: #e8eaf0;
+    --muted: #9aa1b0;
+    --accent: #4f8ef7;
+    --card: #1d212b;
+    --card-hover: #262c39;
+    --border: #2a2f3b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Top bar ─────────────────────────────── */
+  header {
+    height: 56px;
+    flex: 0 0 auto;
+    background: var(--bar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .path-name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--card-hover); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+
+  /* ── Board frame ─────────────────────────── */
+  main { flex: 1; position: relative; }
+  main iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+
+  /* ── All-paths overlay ───────────────────── */
+  .overlay {
+    position: fixed;
+    inset: 56px 0 0 0;
+    background: rgba(15, 17, 21, .96);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+    padding: 40px clamp(20px, 8vw, 120px);
+    display: none;
+  }
+  .overlay.open { display: block; }
+  .overlay h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .overlay p.sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card:hover {
+    background: var(--card-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card.active { border-color: var(--accent); }
+  .card .num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--accent);
+  }
+  .card .title { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .card .tag { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="brand">AI-200</span>
+  <span class="path-name" id="pathName"></span>
+  <button class="btn primary" id="toggleBtn">All paths</button>
+</header>
+
+<main>
+  <iframe id="board" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen scrolling="no"></iframe>
+</main>
+
+<div class="overlay" id="overlay">
+  <p class="sub">My personal notes for preparation of the AI-200 exam, from AI-200T00.</p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+  const paths = [
+    { title: "Implement container application hosting on Azure", tag: "ACR · App Service", id: "uXjVH4g9z0M=", share: "702873046060" },
+    { title: "Deploy and manage apps on Azure Container Apps",   tag: "Container Apps · KEDA", id: "uXjVH4gS-0U=", share: "514566215430" },
+    { title: "Deploy and monitor apps on Azure Kubernetes Service", tag: "AKS · kubectl", id: "uXjVH4nuB_A=", share: "735542468841" },
+    { title: "Develop AI solutions with Azure Cosmos DB for NoSQL", tag: "Cosmos DB · vector search", id: "uXjVH4np_BU=", share: "23096221846" },
+    { title: "Develop AI solutions with Azure DB for PostgreSQL", tag: "PostgreSQL · pgvector", id: "uXjVH4nuBPI=", share: "496444653852" },
+    { title: "Enhance AI solutions with Azure Managed Redis",     tag: "Redis · RediSearch", id: "uXjVH4nuawk=", share: "551850298815" },
+    { title: "Integrate backend services for AI solutions",       tag: "Service Bus · Event Grid · Functions", id: "uXjVH4niXCY=", share: "576976619652" },
+    { title: "Manage app secrets and configuration",              tag: "Key Vault · App Configuration", id: "uXjVH4n0cZQ=", share: "753235302591" },
+    { title: "Observe and troubleshoot apps on Azure",            tag: "OpenTelemetry · KQL", id: "uXjVH4gceFw=", share: "595182588576" },
+  ];
+
+  const board    = document.getElementById("board");
+  const pathName = document.getElementById("pathName");
+  const overlay  = document.getElementById("overlay");
+  const grid     = document.getElementById("grid");
+  const toggle   = document.getElementById("toggleBtn");
+
+  let current = 0;
+
+  function embedUrl(p) {
+    return "https://miro.com/app/live-embed/" + p.id +
+           "/?embedMode=view_only_without_ui&embedId=" + p.share;
+  }
+  function select(i) {
+    current = i;
+    const p = paths[i];
+    board.src = embedUrl(p);
+    pathName.textContent = (i + 1) + ". " + p.title;
+    document.querySelectorAll(".card").forEach((c, j) => c.classList.toggle("active", j === i));
+    closeOverlay();
+  }
+
+  function openOverlay()  { overlay.classList.add("open");  toggle.textContent = "Close"; }
+  function closeOverlay() { overlay.classList.remove("open"); toggle.textContent = "All paths"; }
+
+  toggle.addEventListener("click", () =>
+    overlay.classList.contains("open") ? closeOverlay() : openOverlay());
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeOverlay(); });
+
+  paths.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = '<span class="num">PATH ' + (i + 1) + '</span>' +
+                     '<span class="title">' + p.title + '</span>' +
+                     '<span class="tag">' + p.tag + '</span>';
+    card.addEventListener("click", () => select(i));
+    grid.appendChild(card);
+  });
+
+  select(0);
+</script>
+
+</body>
+</html>
